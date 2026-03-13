@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f3f4f6;
+  color: #111;
+}
+
+/* O restante do seu @layer components pode continuar igual */
+
+@layer components {
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2
+           bg-blue-600 text-white
+           px-4 py-2.5 text-sm font-medium
+           rounded-md shadow-sm
+           hover:bg-blue-700 transition;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2
+           bg-white border border-gray-300
+           text-gray-700 px-4 py-2.5 text-sm font-medium
+           rounded-md shadow-sm
+           hover:bg-gray-100 transition;
+  }
+
+  .field {
+    @apply w-full border border-gray-300 rounded-lg
+           px-4 py-2 text-sm
+           focus:outline-none focus:ring-2
+           focus:ring-indigo-500
+           focus:border-indigo-500 transition;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-gray-600 mb-2;
+  }
+
+}
