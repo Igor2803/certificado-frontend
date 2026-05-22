@@ -6,7 +6,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
   const [activeTab, setActiveTab] = useState("banco");
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-
+const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
   // Taxa fixa para a conversão
   const TAXA_DOLAR = 5.29;
 
@@ -94,8 +94,8 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
     try {
       const method = formData.id ? "PUT" : "POST";
       const url = formData.id 
-        ? `http://localhost:8080/api/contas-bancarias/${formData.id}` 
-        : "http://localhost:8080/api/contas-bancarias";
+        ? `${API_BASE}/api/contas-bancarias/${formData.id}` 
+        : `${API_BASE}/api/contas-bancarias"`;
       
       // 2. MAPEAMENTO AO SALVAR: Cria o campo com underline e remove o sem underline
       const payload = {
@@ -155,7 +155,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
 
   return (
     <div className="flex flex-col h-full bg-white max-h-[95vh]">
-      <div className="px-10 pt-10 pb-2">
+      <div className="px-4 pt-4 pb-2 sm:px-8 sm:pt-8">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-5">
             <div className="p-4 bg-indigo-600 text-white rounded-[28px] shadow-2xl shadow-indigo-200">
@@ -170,7 +170,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
           </div>
         </div>
 
-        <div className="flex gap-8 mt-10 border-b border-gray-100">
+        <div className="flex gap-4 sm:gap-8 mt-6 sm:mt-10 border-b border-gray-100">
           {[
             { id: "banco", label: "Geral", icon: Landmark },
             { id: "dados", label: "Valores", icon: Wallet },
@@ -193,12 +193,12 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
         </div>
       </div>
 
-      <div className="px-10 pb-10 flex-1 overflow-y-auto mt-6">
+      <div className="px-4 pb-6 sm:px-8 sm:pb-10 flex-1 overflow-y-auto mt-4 sm:mt-6">
         <form onSubmit={handleSubmit} className="space-y-8 py-4">
           
           {activeTab === "banco" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}><Landmark size={14}/> Descrição da Conta</label>
                   <div className="relative group">
@@ -215,7 +215,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-4 p-8 bg-gray-50/50 rounded-[40px] border border-gray-100 border-dashed">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 sm:p-8 bg-gray-50/50 rounded-[40px] border border-gray-100 border-dashed">
                 <div className="flex flex-col">
                   <label className="text-[10px] font-black text-gray-400 uppercase mb-2 ml-1">Agência</label>
                   <PatternFormat format="####" disabled={isReadOnly} className="w-full px-4 py-3 bg-white border border-gray-100 rounded-2xl outline-none text-center font-bold" value={formData.agencia} onValueChange={(v) => setFormData({...formData, agencia: v.value})} />
@@ -234,7 +234,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}>Tipo de Conta</label>
                   <select 
@@ -275,7 +275,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
           )}
 
           {activeTab === "dados" && (
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
                <div className="flex flex-col">
                   <label className={labelClass}>Saldo Inicial ({formData.tipoMoeda})</label>
                   <NumericFormat
@@ -334,7 +334,7 @@ export default function CadastroContaBancaria({ contaExistente, onClose, onSucce
         </form>
       </div>
 
-      <div className="px-10 py-8 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
+      <div className="px-4 py-4 sm:px-8 sm:py-6 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
         <label className="flex items-center gap-4 cursor-pointer">
           <input type="checkbox" className="w-5 h-5 rounded border-gray-300 text-indigo-600" checked={formData.ativo} onChange={e => setFormData({...formData, ativo: e.target.checked})} />
           <span className="text-xs font-black uppercase text-indigo-900">Conta Ativa</span>

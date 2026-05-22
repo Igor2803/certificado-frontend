@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Plus, Download, Search, X, Edit2, Eye, Copy, Landmark } from "lucide-react";
 import Header from "../../components/Header";
 import CadastroContaBancaria from "./CadastroContaBancaria";
+const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
 
 interface ContaBancaria {
   id: number;
@@ -29,7 +30,7 @@ export default function ContaBancariaPage() {
 
   const carregarContas = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:8080/api/contas-bancarias", {
+      const res = await fetch(`${API_BASE}/api/contas-bancarias`, {
         headers: {
           "Authorization": `Bearer ${token}`,
           "X-Empresa-Id": empresaIdLogada || ""
@@ -55,14 +56,14 @@ export default function ContaBancariaPage() {
     <>
       <Header />
       <div className="bg-gray-100 min-h-screen font-sans">
-        <div className="bg-white border-b px-8 py-5 text-sm mb-6 shadow-sm">
+        <div className="bg-white border-b px-4 py-4 sm:px-8 sm:py-5 text-sm mb-6 shadow-sm">
           <div className="flex items-center gap-2 text-gray-500">
             <span>Home</span> <span className="text-gray-300">/</span>
             <span className="font-medium text-gray-700">Contas Bancárias</span>
           </div>
         </div>
 
-        <div className="px-8 pb-12">
+        <div className="px-4 pb-8 sm:px-8 sm:pb-12">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="flex flex-wrap justify-between items-center p-6 gap-4 border-b border-gray-100">
               <div className="flex items-center gap-4">
@@ -82,7 +83,7 @@ export default function ContaBancariaPage() {
                 </button>
               </div>
 
-              <div className="relative min-w-87.5">
+              <div className="relative w-full sm:min-w-87.5">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   placeholder="Pesquisar por descrição ou banco..."

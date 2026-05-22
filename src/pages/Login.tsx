@@ -6,15 +6,21 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
-  const [erro, setErro] = useState<string | null>(null); // Estado para a mensagem de erro
+  const [erro, setErro] = useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setErro(null); // Limpa erros anteriores ao tentar novamente
+    setErro(null);
   
+    // Tenta ler do .env. Se falhar (undefined), usa o IP fixo da sua máquina.
+    const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
+    
+    // Log para você conferir no F12 se a URL está correta agora
+    console.log("Tentando conectar em:", `${API_BASE}/api/login`);
+
     try {
-      const res = await fetch("http://localhost:8080/auth/login", {
+      const res = await fetch(`${API_BASE}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, senha })
@@ -23,38 +29,36 @@ export default function Login() {
       if (!res.ok) {
         const msgErro = await res.text();
         
-        // Se o backend mandou o JSON de erro do Spring por algum motivo, 
-        // tentamos limpar para mostrar algo legível
         if (msgErro.includes("Internal Server Error") || msgErro.startsWith("{")) {
           setErro("Ocorreu um erro interno no servidor.");
         } else {
-          setErro(msgErro); // Aqui aparecerá: "Sua conta está desativada. Procure o administrador."
+          setErro(msgErro || "Credenciais inválidas."); 
         }
         return;
       }
     
       const data = await res.json();
 
-// DEBUG: Abra o console (F12) e veja o que aparece aqui!
-console.log("DADOS QUE CHEGARAM DO BACKEND:", data);
+      // DEBUG
+      console.log("DADOS QUE CHEGARAM DO BACKEND:", data);
 
-// CORREÇÃO DA ORDEM DAS VARIÁVEIS:
-localStorage.setItem("token", data.token); // O token deve ir na chave token
-localStorage.setItem("usuarioNome", data.nome); // O nome na chave usuarioNome
-localStorage.setItem("empresaId", data.empresaId ? data.empresaId.toString() : "");
+      // SALVANDO NO STORAGE
+      localStorage.setItem("token", data.token || ""); 
+      localStorage.setItem("usuarioNome", data.nome || ""); 
+      localStorage.setItem("empresaId", data.empresaId ? data.empresaId.toString() : "");
 
-// CAPTURA DO PERFIL (Tenta várias possibilidades comuns)
-const perfilEncontrado = data.perfil || data.usuario?.perfil || data.role;
-localStorage.setItem("perfil", perfilEncontrado || "");
+      const perfilEncontrado = data.perfil || data.usuario?.perfil || data.role;
+      localStorage.setItem("perfil", perfilEncontrado || "");
 
-if (!perfilEncontrado) {
-    console.error("ATENÇÃO: O campo 'perfil' não veio no JSON do backend!");
-}
+      if (!perfilEncontrado) {
+          console.error("ATENÇÃO: O campo 'perfil' não veio no JSON do backend!");
+      }
 
-window.location.href = "/dashboard";
+      window.location.href = "/dashboard";
       
     } catch (error) {
-      setErro("Erro ao conectar com o servidor. Tente novamente mais tarde.");
+      console.error("Erro na requisição:", error);
+      setErro("Erro ao conectar com o servidor. Verifique se o Backend está rodando e o IP está correto.");
     } finally {
       setLoading(false);
     }
@@ -73,7 +77,7 @@ window.location.href = "/dashboard";
 
         {/* MENSAGEM DE ERRO VISUAL */}
         {erro && (
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl flex items-center gap-3 animate-shake">
+          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl flex items-center gap-3 animate-bounce">
             <AlertCircle className="text-red-500 shrink-0" size={20} />
             <p className="text-sm text-red-700 font-medium">{erro}</p>
           </div>

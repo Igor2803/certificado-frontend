@@ -7,6 +7,7 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
   const [loading, setLoading] = useState(false);
   const [loadingCep, setLoadingCep] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
 
   const empresaIdLogada = localStorage.getItem("empresaId");
 
@@ -103,8 +104,8 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
     try {
       const method = clienteExistente ? "PUT" : "POST";
       const url = clienteExistente 
-        ? `http://localhost:8080/api/clientes/${clienteExistente.id}` 
-        : "http://localhost:8080/api/clientes";
+        ? `${API_BASE}/api/clientes/${clienteExistente.id}` 
+        : `${API_BASE}/api/clientes`;
       
       const res = await fetch(url, {
         method,
@@ -159,7 +160,7 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
 
   return (
     <div className="flex flex-col h-full bg-white">
-      <div className="px-8 pt-8 bg-gray-50/50">
+      <div className="px-4 pt-4 sm:px-8 sm:pt-8 bg-gray-50/50">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-indigo-600 text-white rounded-2xl shadow-lg shadow-indigo-100">
@@ -202,10 +203,10 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
         </div>
       </div>
 
-      <div className="p-8 flex-1 overflow-y-auto">
+      <div className="p-4 sm:p-8 flex-1 overflow-y-auto">
         <form id="main-form" onSubmit={handleSubmit} className="space-y-6">
           {activeTab === "dados" && (
-            <div className="grid grid-cols-4 gap-6 animate-in slide-in-from-bottom-2 duration-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in slide-in-from-bottom-2 duration-300">
               <div className="col-span-4 md:col-span-3 flex flex-col gap-1">
                 <label className="text-[10px] font-bold text-gray-400 uppercase ml-1">Razão Social</label>
                 <input required disabled={isReadOnly} className={inputClass} value={formData.razaoSocial} onChange={e => setFormData({...formData, razaoSocial: e.target.value})} />
@@ -217,13 +218,27 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
               </div>
               <div className="col-span-2 flex flex-col gap-1">
                 <label className="text-[10px] font-bold text-gray-400 uppercase ml-1">Documento (CPF/CNPJ)</label>
-                <PatternFormat
-                  format={formData.documento.length <= 11 ? "###.###.###-##" : "##.###.###/####-##"}
-                  mask="_"
+                <input
                   disabled={isReadOnly}
                   className={inputClass}
+                  placeholder="000.000.000-00 ou 00.000.000/0000-00"
                   value={formData.documento}
-                  onValueChange={(values) => setFormData({...formData, documento: values.value})}
+                  onChange={e => {
+                    const v = e.target.value.replace(/\D/g, "");
+                    let masked = v;
+                    if (v.length <= 11) {
+                      masked = v.replace(/(\d{3})(\d)/, "$1.$2")
+                                .replace(/(\d{3})(\d)/, "$1.$2")
+                                .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+                    } else {
+                      masked = v.replace(/^(\d{2})(\d)/, "$1.$2")
+                                .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+                                .replace(/\.(\d{3})(\d)/, ".$1/$2")
+                                .replace(/(\d{4})(\d)/, "$1-$2")
+                                .substring(0, 18);
+                    }
+                    setFormData({...formData, documento: masked});
+                  }}
                 />
               </div>
               <div className="col-span-2 flex flex-col gap-1">
@@ -251,7 +266,7 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
           )}
 
           {activeTab === "endereco" && (
-            <div className="grid grid-cols-6 gap-6 animate-in slide-in-from-right-2 duration-300">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6 animate-in slide-in-from-right-2 duration-300">
               <div className="col-span-2 flex flex-col gap-1">
                 <label className="text-[10px] font-bold text-gray-400 uppercase ml-1">CEP</label>
                 <div className="relative">
@@ -298,14 +313,14 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
           )}
 
           {activeTab === "financeiro" && (
-            <div className="grid grid-cols-2 gap-x-12 gap-y-8 animate-in fade-in duration-300">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 sm:gap-x-12 sm:gap-y-8 animate-in fade-in duration-300">
               <div className="space-y-6">
                 <h4 className="text-xs font-black text-indigo-900 uppercase border-b pb-2">Configurações de Coleta</h4>
                 <div className="flex gap-8">
                   <ToggleField label="Bloqueado Fin.?" value={formData.bloqueadoFinanceiro} onChange={(v:any) => setFormData({...formData, bloqueadoFinanceiro: v})} />
                   <ToggleField label="Cobrar Coleta?" value={formData.cobrarColeta} onChange={(v:any) => setFormData({...formData, cobrarColeta: v})} />
                 </div>
-                <div className="grid grid-cols-2 gap-4 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div className="flex flex-col gap-1">
                     <label className="text-[10px] font-bold text-gray-400 uppercase">Valor Coleta (Dia)</label>
                     <input disabled={isReadOnly} type="number" step="0.01" className={inputClass} value={formData.valorColetaDia} onChange={e => setFormData({...formData, valorColetaDia: Number(e.target.value)})} />
@@ -322,7 +337,7 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
               </div>
               <div className="space-y-6">
                 <h4 className="text-xs font-black text-indigo-900 uppercase border-b pb-2">Regras de Faturamento</h4>
-                <div className="grid grid-cols-2 gap-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6">
                   <ToggleField label="Cobrar Taxa Extra?" value={formData.cobrarTaxaExtraMedia} onChange={(v:any) => setFormData({...formData, cobrarTaxaExtraMedia: v})} />
                   <ToggleField label="Fatura Auto?" value={formData.fecharFaturaAuto} onChange={(v:any) => setFormData({...formData, fecharFaturaAuto: v})} />
                   <ToggleField label="Fechar por CT-e?" value={formData.fecharFaturaCteApenas} onChange={(v:any) => setFormData({...formData, fecharFaturaCteApenas: v})} />
@@ -336,7 +351,7 @@ export default function CadastroCliente({ clienteExistente, onClose, onSuccess, 
           )}
 
           {activeTab === "contato" && (
-            <div className="grid grid-cols-2 gap-6 animate-in slide-in-from-right-2 duration-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 animate-in slide-in-from-right-2 duration-300">
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] font-bold text-gray-400 uppercase ml-1 flex items-center gap-2"><Mail size={12} /> Email Principal</label>
                 <input disabled={isReadOnly} className={inputClass} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />

@@ -26,6 +26,7 @@ interface Props {
 }
 
 export default function CadastroUsuario({ onClose, onSuccess, usuarioExistente }: Props) {
+  const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -34,7 +35,6 @@ export default function CadastroUsuario({ onClose, onSuccess, usuarioExistente }
   const perfilLogado = perfilRaw.toUpperCase().trim() === "UNDEFINED" ? "" : perfilRaw.toUpperCase().trim();
   const minhaEmpresaId = localStorage.getItem("empresaId");
   const token = localStorage.getItem("token");
-
   const [form, setForm] = useState<FormData>({
     nome: "",
     email: "",
@@ -47,7 +47,7 @@ export default function CadastroUsuario({ onClose, onSuccess, usuarioExistente }
   });
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/empresas", {
+    fetch(`${API_BASE}/api/empresas`, {
       headers: { 
         "Authorization": `Bearer ${token}`,
         "X-Perfil-Usuario": perfilLogado,
@@ -109,10 +109,9 @@ export default function CadastroUsuario({ onClose, onSuccess, usuarioExistente }
 
     setLoading(true);
     const isEditing = !!usuarioExistente;
-    const url = isEditing 
-        ? `http://localhost:8080/api/usuarios/${usuarioExistente.id}` 
-        : "http://localhost:8080/api/usuarios";
-    
+   const url = isEditing 
+        ? `${API_BASE}/api/usuarios/${usuarioExistente.id}` 
+        : `${API_BASE}/api/usuarios`;
     try {
       const res = await fetch(url, {
         method: isEditing ? "PUT" : "POST",
@@ -187,14 +186,14 @@ export default function CadastroUsuario({ onClose, onSuccess, usuarioExistente }
           
           <div className="md:col-span-2 flex flex-col gap-1">
             <label className="text-xs font-bold text-gray-500 ml-1 uppercase">Empresa Vinculada</label>
-            <select
-              name="empresaId"
-              value={form.empresaId}
-              onChange={handleChange}
-              disabled={perfilLogado === "ADMIN"} 
-              className="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100 disabled:text-gray-400"
-              required
-            >
+<select
+  name="empresaId"
+  value={form.empresaId}
+  onChange={handleChange}
+  disabled={perfilLogado !== "SUPERADMIN"} 
+  className="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100 disabled:text-gray-400"
+  required
+>
               <option value="">Selecione uma empresa</option>
               {Array.isArray(empresas) && empresas.map(emp => (
                 <option key={emp.id} value={String(emp.id)}>{emp.nomeFantasia}</option>

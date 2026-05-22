@@ -10,6 +10,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [nomeEmpresa, setNomeEmpresa] = useState("Carregando...");
+const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
 
   const empresaIdLogada = localStorage.getItem("empresaId") ? Number(localStorage.getItem("empresaId")) : null;
   const perfilLogado = (localStorage.getItem("perfil") || "").toUpperCase().trim();
@@ -81,7 +82,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
     const buscarNomeEmpresa = async () => {
       if (!empresaIdLogada) return;
       try {
-        const res = await fetch(`http://localhost:8080/api/empresas/${empresaIdLogada}`, {
+        const res = await fetch(`${API_BASE}/api/empresas/${empresaIdLogada}`, {
           headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
         });
         if (res.ok) {
@@ -102,7 +103,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
     setLoading(true);
     try {
       const method = formData.id ? "PUT" : "POST";
-      const url = formData.id ? `http://localhost:8080/api/funcionarios/${formData.id}` : "http://localhost:8080/api/funcionarios";
+      const url = formData.id ? `${API_BASE}/api/funcionarios/${formData.id}` : `${API_BASE}/api/funcionarios`;
       const res = await fetch(url, {
         method,
         headers: { 
@@ -139,7 +140,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
 
   return (
     <div className="flex flex-col h-full bg-white">
-      <div className="px-10 pt-10 pb-2">
+      <div className="px-4 pt-4 pb-2 sm:px-8 sm:pt-8">
         <div className="flex items-center gap-5">
           <div className="p-4 bg-indigo-600 text-white rounded-[28px] shadow-2xl shadow-indigo-200">
             <User size={32} strokeWidth={2.5} />
@@ -150,7 +151,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
           </div>
         </div>
 
-        <div className="flex gap-8 mt-10 border-b border-gray-100">
+        <div className="flex gap-4 sm:gap-8 mt-6 sm:mt-10 border-b border-gray-100">
           {[
             { id: "pessoal", label: "Dados Pessoais", icon: User },
             { id: "endereco", label: "Localização", icon: MapPin },
@@ -166,7 +167,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
         </div>
       </div>
 
-      <div className="px-10 pb-10 flex-1 overflow-y-auto mt-6">
+      <div className="px-4 pb-6 sm:px-8 sm:pb-10 flex-1 overflow-y-auto mt-4 sm:mt-6">
         <form className="space-y-8 py-4">
           {activeTab === "pessoal" && (
             <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
@@ -177,7 +178,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
                   <input disabled={bloqueadoGeral} className={inputClass} value={formData.nome} onChange={e => setFormData({...formData, nome: e.target.value})} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}><CreditCard size={14}/> CPF</label>
                   <PatternFormat disabled={bloqueadoGeral} format="###.###.###-##" className={inputClass} value={formData.cpf} onValueChange={(v) => setFormData({...formData, cpf: v.value})} />
@@ -192,7 +193,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
 
           {activeTab === "endereco" && (
             <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
-              <div className="grid grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}>CEP</label>
                   <PatternFormat 
@@ -205,12 +206,12 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
                   <input disabled={bloqueadoGeral} className={inputClass} value={formData.endereco} onChange={e => setFormData({...formData, endereco: e.target.value})} />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 <div className="flex flex-col"><label className={labelClass}>Nº</label><input disabled={bloqueadoGeral} className={inputClass.replace('pl-12', 'pl-6')} value={formData.numero} onChange={e => setFormData({...formData, numero: e.target.value})} /></div>
                 <div className="flex flex-col"><label className={labelClass}>Bairro</label><input disabled={bloqueadoGeral} className={inputClass.replace('pl-12', 'pl-6')} value={formData.bairro} onChange={e => setFormData({...formData, bairro: e.target.value})} /></div>
                 <div className="flex flex-col"><label className={labelClass}>Complemento</label><input disabled={bloqueadoGeral} className={inputClass.replace('pl-12', 'pl-6')} value={formData.complemento} onChange={e => setFormData({...formData, complemento: e.target.value})} /></div>
               </div>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col"><label className={labelClass}>Cidade</label><input disabled={bloqueadoGeral} className={inputClass.replace('pl-12', 'pl-6')} value={formData.cidade} onChange={e => setFormData({...formData, cidade: e.target.value})} /></div>
                 <div className="flex flex-col"><label className={labelClass}>Estado (UF)</label><input disabled={bloqueadoGeral} className={inputClass.replace('pl-12', 'pl-6')} value={formData.estado} onChange={e => setFormData({...formData, estado: e.target.value})} /></div>
               </div>
@@ -226,7 +227,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
                     <input disabled={bloqueadoGeral} className={inputClass} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}><Phone size={14}/> Celular</label>
                   <PatternFormat disabled={bloqueadoGeral} format="(##) #####-####" className={inputClass} value={formData.celular} onValueChange={(v) => setFormData({...formData, celular: v.value})} />
@@ -236,7 +237,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
                   <PatternFormat disabled={bloqueadoGeral} format="(##) ####-####" className={inputClass} value={formData.telefone1} onValueChange={(v) => setFormData({...formData, telefone1: v.value})} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-6 pt-4 border-t border-dashed border-gray-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-dashed border-gray-100">
                  <div className="flex flex-col"><label className={labelClass}>Contato Emergência</label><input disabled={bloqueadoGeral} className={inputClass.replace('pl-12', 'pl-6')} value={formData.nomeContatoEmergencia} onChange={e => setFormData({...formData, nomeContatoEmergencia: e.target.value})} /></div>
                  <div className="flex flex-col"><label className={labelClass}>Tel. Emergência</label><PatternFormat disabled={bloqueadoGeral} format="(##) #####-####" className={inputClass.replace('pl-12', 'pl-6')} value={formData.telefoneContatoEmergencia} onValueChange={(v) => setFormData({...formData, telefoneContatoEmergencia: v.value})} /></div>
               </div>
@@ -245,7 +246,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
 
           {activeTab === "rh" && (
             <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}><Briefcase size={14}/> Cargo / Função</label>
                   <input disabled={bloqueadoGeral} className={inputClass} value={formData.cargo} onChange={e => setFormData({...formData, cargo: e.target.value})} />
@@ -255,7 +256,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
                   <input type="date" disabled={bloqueadoGeral} className={inputClass} value={formData.dataAdmissao} onChange={e => setFormData({...formData, dataAdmissao: e.target.value})} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col">
                   <label className={labelClass}>Salário Base</label>
                   <NumericFormat prefix="R$ " thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale disabled={bloqueadoGeral} className={inputClass} value={formData.salarioBase} onValueChange={(v) => setFormData({...formData, salarioBase: v.floatValue || 0})} />
@@ -277,7 +278,7 @@ export default function CadastroFuncionario({ funcionarioExistente, onClose, onS
         </form>
       </div>
 
-      <div className="px-10 py-8 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
+      <div className="px-4 py-4 sm:px-8 sm:py-6 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
         <div className="flex gap-6">
             <label className="flex items-center gap-3 cursor-pointer group">
                 <input type="checkbox" disabled={bloqueadoGeral} className="w-5 h-5 rounded-lg border-gray-300 text-indigo-600" checked={formData.ativo} onChange={e => setFormData({...formData, ativo: e.target.checked})} />

@@ -18,41 +18,45 @@ export default function UsuariosPage() {
   const [openModal, setOpenModal] = useState(false);
   const [usuarioSelecionado, setUsuarioSelecionado] = useState<Usuario | null>(null);
 
-  // Captura e limpa o perfil do localStorage
+  // Fallback para o IP fixo caso o .env falhe
+  const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
+
   const perfilRaw = localStorage.getItem("perfil") || "";
   const perfilLogado = perfilRaw.toUpperCase().trim();
   const empresaIdLogada = localStorage.getItem("empresaId");
+  
+  const podeGerenciar = perfilLogado === "SUPERADMIN" || perfilLogado === "ADMIN";
 
-const podeGerenciar = perfilLogado === "SUPERADMIN" || perfilLogado === "ADMIN";
-const carregarUsuarios = useCallback(async () => {
-  try {
-    const token = localStorage.getItem("token");
-    
-    // Montamos a URL. Para o SUPERADMIN, o Java vai ignorar o empresaId se o Header for enviado.
-    const url = perfilLogado === "SUPERADMIN" 
-      ? `http://localhost:8080/api/usuarios` 
-      : `http://localhost:8080/api/usuarios?empresaId=${empresaIdLogada}`;
+  const carregarUsuarios = useCallback(async () => {
+    try {
+      const token = localStorage.getItem("token");
+      
+      // Ajuste na URL para garantir que o IP seja usado
+      const url = perfilLogado === "SUPERADMIN" 
+        ? `${API_BASE}/api/usuarios` 
+        : `${API_BASE}/api/usuarios?empresaId=${empresaIdLogada}`;
 
-    const res = await fetch(url, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
-        // ADICIONE ESTE HEADER AQUI:
-        "X-Perfil-Usuario": perfilLogado 
+      const res = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+          "X-Perfil-Usuario": perfilLogado 
+        }
+      });
+
+      // Verificação se o retorno é realmente um JSON antes de converter
+      const contentType = res.headers.get("content-type");
+      if (res.ok && contentType && contentType.includes("application/json")) {
+        const data = await res.json();
+        setUsuarios(data);
+      } else {
+        console.error("Servidor não retornou JSON ou deu erro:", res.status);
       }
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      setUsuarios(data);
-    } else {
-      console.error("Erro na resposta do servidor");
+    } catch (error) {
+      console.error("Erro ao carregar usuários:", error);
     }
-  } catch (error) {
-    console.error("Erro ao carregar usuários:", error);
-  }
-}, [empresaIdLogada, perfilLogado]);
+  }, [API_BASE, empresaIdLogada, perfilLogado]);
 
   useEffect(() => {
     carregarUsuarios();
@@ -62,7 +66,8 @@ const carregarUsuarios = useCallback(async () => {
     if (!podeGerenciar) return;
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:8080/api/usuarios/${user.id}/toggle-status`, {
+      // CORREÇÃO: Removido o '}' extra que estava após API_BASE
+      const res = await fetch(`${API_BASE}/api/usuarios/${user.id}/toggle-status`, {
         method: "PATCH",
         headers: { 
           "Authorization": `Bearer ${token}`,
@@ -72,7 +77,7 @@ const carregarUsuarios = useCallback(async () => {
       });
       if (res.ok) carregarUsuarios();
     } catch (error) {
-      console.error(error);
+      console.error("Erro ao mudar status:", error);
     }
   };
 
@@ -90,14 +95,14 @@ const carregarUsuarios = useCallback(async () => {
     <>
       <Header />
       <div className="bg-gray-100 min-h-screen">
-        <div className="bg-white border-b px-8 py-5 text-sm text-gray-500 mb-6">
+        <div className="bg-white border-b px-4 py-4 sm:px-8 sm:py-5 text-sm text-gray-500 mb-6">
           <div className="flex items-center gap-2">
             <span>Home</span> <span className="text-gray-300">/</span>
             <span className="font-medium text-gray-700">Usuários</span>
           </div>
         </div>
 
-        <div className="px-8 pb-12">
+        <div className="px-4 pb-8 sm:px-8 sm:pb-12">
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="flex flex-wrap justify-between items-center p-6 gap-4 border-b border-gray-100">
               <div className="flex items-center gap-4">

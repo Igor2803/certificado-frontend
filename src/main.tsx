@@ -9,6 +9,10 @@ import ClientesPage from "./pages/clientes/ClientesPage";
 import './index.css'
 import ContaBancariaPage from "./pages/ContaBancarias/ContaBancariaPage";
 import FuncionariosPage from "./pages/funcionarios/FuncionarioPage";
+import AbrangenciaPage from "./pages/tabelas/AbrangenciaPage";
+import CadastroPedidoDetalhado from "./pages/pedidos/CadastroPedidoDetalhado";
+import PedidoBusca from "./pages/pedidos/PedidoBusca";
+import PedidoDetalhe from "./pages/pedidos/PedidoDetalhe";
 
 // 1. Componente de Proteção com tipagem corrigida
 // Usamos React.ReactNode porque ele aceita qualquer elemento renderizável pelo React
@@ -76,6 +80,38 @@ const router = createBrowserRouter([
         <FuncionariosPage />
       </ProtectedRoute>
     ) 
+  },
+   { 
+    path: "/tabelas", 
+    element: (
+      <ProtectedRoute>
+        <AbrangenciaPage />
+      </ProtectedRoute>
+    ) 
+  },
+  {
+    path: "/novopedido",
+    element: (
+      <ProtectedRoute>
+        <CadastroPedidoDetalhado />
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/pedidos/buscar",
+    element: (
+      <ProtectedRoute>
+        <PedidoBusca />
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/pedidos/detalhe/:id",
+    element: (
+      <ProtectedRoute>
+        <PedidoDetalhe />
+      </ProtectedRoute>
+    )
   },
 ]);
 

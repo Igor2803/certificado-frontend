@@ -3,6 +3,8 @@ import { Plus, Copy, Download, Search, X, Edit2, Building2 } from "lucide-react"
 import Header from "../../components/Header";
 import CadastroEmpresa from "./CadastroEmpresa";
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://192.168.15.22:8080";
+
 interface Empresa {
   id: number;
   razaoSocial: string;
@@ -47,9 +49,9 @@ const formatarCNPJ = (cnpj: string | null) => {
     return v.replace(/^(\d{2})(\d{4})(\d{4})$/, "($1) $2-$3");
   };
 
-  const carregarEmpresas = useCallback(async () => {
+const carregarEmpresas = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:8080/api/empresas", {
+      const res = await fetch(`${API_BASE}/api/empresas`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -62,9 +64,11 @@ const formatarCNPJ = (cnpj: string | null) => {
       if (res.ok) {
         const data = await res.json();
         setEmpresas(data);
+      } else {
+        console.error("Erro ao carregar empresas: Status", res.status);
       }
     } catch (error) {
-      console.error("Erro ao carregar empresas:", error);
+      console.error("Erro na conexão com a API:", error);
     }
   }, [empresaIdLogada, perfilLogado, token]);
 
@@ -86,14 +90,14 @@ const formatarCNPJ = (cnpj: string | null) => {
     <>
       <Header />
       <div className="bg-gray-100 min-h-screen">
-        <div className="bg-white border-b px-8 py-5 text-sm text-gray-500 mb-6 shadow-sm">
+        <div className="bg-white border-b px-4 py-4 sm:px-8 sm:py-5 text-sm text-gray-500 mb-6 shadow-sm">
           <div className="flex items-center gap-2">
             <span>Home</span> <span className="text-gray-300">/</span>
             <span className="font-medium text-gray-700">Empresas</span>
           </div>
         </div>
 
-        <div className="px-8 pb-12">
+        <div className="px-4 pb-8 sm:px-8 sm:pb-12">
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="flex flex-wrap justify-between items-center p-6 gap-4 border-b border-gray-100">
               <div className="flex items-center gap-4">
@@ -115,7 +119,7 @@ const formatarCNPJ = (cnpj: string | null) => {
                 </div>
               </div>
 
-              <div className="relative min-w-[320px]">
+              <div className="relative w-full sm:min-w-80">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   placeholder="Pesquisar por Nome ou CNPJ..."
